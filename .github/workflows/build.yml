@@ -1,5 +1,7 @@
 name: build
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -15,7 +17,6 @@ jobs:
       - run: unzip HandShortcuts.zip
       - run: sed -i 's|mavenCentral()|maven("https://maven-central.storage-download.googleapis.com/maven2/"); mavenCentral()|g' HandShortcuts/settings.gradle.kts
       - run: gradle -p HandShortcuts assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: HandShortcuts-apk
-          path: HandShortcuts/app/build/outputs/apk/debug/app-debug.apk
+      - run: gh release create v${{ github.run_number }} HandShortcuts/app/build/outputs/apk/debug/app-debug.apk
+        env:
+          GH_TOKEN: ${{ github.token }}
